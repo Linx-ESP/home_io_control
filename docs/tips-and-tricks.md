@@ -137,6 +137,39 @@ logger:
 This also hides the `auth_failed` lines, which you need when you diagnose pairing or a device that
 ignores commands. Remove the line before you collect a log for an issue report.
 
+## Make each end device a separate device on Home Assistant
+
+By default we'll end up with all of the entities and controls under one ESPHome device on Home Assistant. Thankfully, [ESPHome has an option to make subdevices](https://esphome.io/components/esphome/#sub-devices) for cases like this one where it is acting as a hub for other devices to connect through.  
+To configure subdevices we'll add to our working configuration the following:  
+
+``` yaml
+esphome:
+  ...
+  devices:
+    - id: awning_1           # We'll use this one as device_id next
+      name: "Awning North"
+      relation: via
+    - id: window_1
+      name: "Kitchen Window"
+      relation: via
+
+
+cover:
+  - platform: home_io_control
+    name: "Awning"
+    device_id: awning_1       # The "id" from the previous part
+    ...
+   - (repeat for each subdevice we want to have)
+
+```  
+
+Once setup and uploaded, Home Assistant will show two (or more) subdevices:  
+- The first one will have the controls for "Discover & Pair", "Recover system key", "Scan paired devices" étc.  
+- The rest will have the controls for each window/awning/cover/étc and the specific diagnostics entities of that device.  
+Next, you can set the controls as main entity for each device in Home Assistant if you prefer.  
+
+
+
 ## See also
 
 - [Sending 1W commands](configuration/oneway-transmit.md) — the buttons a slider is composed from
